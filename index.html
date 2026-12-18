@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mops UP</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-top: #7fb4f2;
+      --bg-mid: #9bc7f7;
+      --bg-bottom: #b9d9fb;
+      --surface: rgba(18, 32, 74, 0.78);
+      --surface-2: rgba(27, 46, 102, 0.88);
+      --border: rgba(220, 236, 255, 0.45);
+      --text: #f7faff;
+      --muted: #e5efff;
+      --purple-1: #7b61ff;
+      --purple-2: #5b7cff;
+      --gold: #ffc93c;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        url("фон.png") center / cover fixed no-repeat,
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      padding-bottom: 96px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      padding: 14px 16px 24px;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 5;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .brand-img-wrap {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      height: 34px;
+    }
+
+    .brand-img {
+      height: 34px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .brand-fallback {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 8px rgba(10, 25, 65, 0.35);
+    }
+
+    .brand-fallback .up {
+      color: #6ea8ff;
+      font-size: 19px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 28, 66, 0.82);
+      border: 1px solid rgba(220, 236, 255, 0.4);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .topup-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      background: linear-gradient(90deg, #7d66ff, #647eff);
+      box-shadow: 0 6px 18px rgba(107, 108, 255, 0.35);
+      cursor: pointer;
+    }
+
+    .avatar-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: #8cc2f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 35, 80, 0.3);
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Home Banner */
+    .gifts-banner-photo {
+      position: relative;
+      border-radius: 22px;
+      min-height: 176px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      border: 1px solid rgba(220, 236, 255, 0.45);
+      box-shadow: 0 12px 28px rgba(16, 42, 102, 0.25);
+      cursor: pointer;
+      background: linear-gradient(125deg, #1b449c 0%, #2664d6 55%, #478bf5 100%);
+    }
+
+    .gifts-banner-photo img {
+      width: 100%;
+      height: 176px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gifts-banner-fallback {
+      padding: 22px 20px;
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .gifts-banner-fallback h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(15, 38, 92, 0.45);
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .game-card-photo {
+      position: relative;
+      height: 204px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(220, 236, 255, 0.45);
+      cursor: pointer;
+      background: linear-gradient(180deg, #6ba4e8 0%, #274485 100%);
+      box-shadow: 0 10px 24px rgba(16, 38, 92, 0.28);
+    }
+
+    .game-card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-card-fallback {
+      height: 100%;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .game-card-fallback .pug-sticker {
+      font-size: 82px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .game-card-fallback .label {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .placeholder-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Bottom navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: rgba(16, 28, 66, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 6px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: rgba(91, 124, 255, 0.35);
+      color: #fff;
+    }
+
+    /* Cases catalog */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+
+    .case-card:active {
+      transform: scale(0.98);
+    }
+
+    .case-thumb {
+      height: 165px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(139, 92, 246, 0.35), rgba(20, 32, 72, 0.82));
+    }
+
+    .case-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .case-footer {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .case-name {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .price-pill {
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Case opening screen */
+    .case-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .case-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      margin-bottom: 12px;
+    }
+
+    .case-badge-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .case-badge-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .case-title-wrap h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      text-shadow: 0 2px 8px rgba(15, 38, 92, 0.4);
+    }
+
+    .count-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .count-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .count-btn.active {
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .multi-reels {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0 22px;
+    }
+
+    .spinner-stage {
+      position: relative;
+      padding: 20px 0;
+      background: rgba(16, 28, 66, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .arrow-top,
+    .arrow-bottom {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      z-index: 4;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
+    }
+
+    .arrow-top {
+      top: 6px;
+      border-top: 9px solid #ffffff;
+    }
+
+    .arrow-bottom {
+      bottom: 6px;
+      border-bottom: 9px solid #ffffff;
+    }
+
+    .reel-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 50%;
+      will-change: transform;
+    }
+
+    .reel-card {
+      width: 112px;
+      height: 124px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(67, 62, 148, 0.86), rgba(34, 38, 92, 0.94));
+      border: 1px solid rgba(168, 156, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+
+    .reel-card.center-highlight {
+      border-color: #b794ff;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.45);
+    }
+
+    .item-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+
+    .emoji-fallback {
+      font-size: 38px;
+      line-height: 1;
+      display: block;
+      text-align: center;
+    }
+
+    .reel-name {
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .reel-price {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .reel-chance {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .open-case-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      box-shadow: 0 10px 26px rgba(107, 108, 255, 0.4);
+      cursor: pointer;
+    }
+
+    .open-case-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-banner {
+      margin-top: 14px;
+      text-align: center;
+      min-height: 24px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(15, 38, 92, 0.45);
+    }
+
+    /* Upgrader Wheel Screen */
+    .wheel-section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 18px;
+      margin-bottom: 14px;
+    }
+
+    .wheel-outer {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      padding: 12px;
+      background: linear-gradient(180deg, #27386e, #121a38);
+      border: 2px solid rgba(220, 236, 255, 0.45);
+      box-shadow: 0 14px 34px rgba(15, 38, 92, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(var(--gold) 0deg 0deg, #39456b 0deg 360deg);
+      position: relative;
+    }
+
+    .pointer-rotator {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 6;
+      transition: transform 3s cubic-bezier(0.14, 0.84, 0.22, 1);
+    }
+
+    .pointer-triangle {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 22px solid var(--gold);
+      filter: drop-shadow(0 0 10px rgba(255, 201, 60, 0.8));
+    }
+
+    .wheel-center-cap {
+      position: absolute;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #233263, #111833);
+      border: 2px solid rgba(220, 236, 255, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 3;
+      cursor: pointer;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .chance-readout {
+      margin-top: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      text-shadow: 0 2px 8px rgba(15, 38, 92, 0.45);
+    }
+
+    .chance-readout span {
+      color: var(--gold);
+    }
+
+    .upgrade-pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .slot-picker-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .slot-picker-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .slot-picker-main {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .arrow-mid {
+      font-size: 18px;
+      color: #ffffff;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(15, 38, 92, 0.4);
+    }
+
+    .chance-pills-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chance-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chance-pill-btn.active {
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .stars-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .stars-star-trigger {
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 201, 60, 0.22);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stars-custom-box {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .stars-custom-box.open {
+      display: block;
+    }
+
+    .stars-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stars-input {
+      flex: 1;
+      background: rgba(11, 14, 31, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .apply-stars-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      color: #111;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    .upgrade-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      box-shadow: 0 10px 26px rgba(107, 108, 255, 0.35);
+      cursor: pointer;
+    }
+
+    .upgrade-submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .upgrade-status {
+      margin-top: 12px;
+      text-align: center;
+      min-height: 24px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .upgrade-status.win {
+      color: #4ade80;
+    }
+
+    .upgrade-status.lose {
+      color: #ff6b6b;
+    }
+
+    .picker-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .picker-panel.open {
+      display: block;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .picker-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .picker-card.selected {
+      border-color: var(--gold);
+    }
+
+    /* Profile / Inventory / Statistics / Catalog */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .profile-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inv-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .inv-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sell-all-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--green);
+      color: #07130b;
+      cursor: pointer;
+    }
+
+    .sell-all-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      min-height: 110px;
+    }
+
+    .inv-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inv-item-name {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .inv-item-price {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .sell-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--green);
+      color: #07130b;
+      cursor: pointer;
+    }
+
+    .empty-inv {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 10px;
+      font-size: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stat-pug-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 38, 92, 0.3);
+    }
+
+    .stat-label {
+      color: #dbe8ff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stats-two .stat-box {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 0;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .catalog-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .catalog-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .catalog-id {
+      font-size: 10px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .catalog-price {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      background: var(--surface-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Screen -->
+  <div class="screen active" id="homeScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill" onclick="goScreen('profileScreen')">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+          <span>⌄</span>
+        </div>
+        <button class="topup-btn" id="topupBtnHome">Пополнить</button>
+        <button class="avatar-btn" onclick="goScreen('profileScreen')" title="Профиль">
+          <img data-asset="avatar" alt="Профиль" />
+        </button>
+      </div>
+    </div>
+
+    <div class="gifts-banner-photo" onclick="goScreen('casesScreen')">
+      <img data-asset="gifts" alt="Подарки" />
+      <div class="gifts-banner-fallback" style="display:none;">
+        <div>
+          <h2>Подарки</h2>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Игры</h3>
+    <div class="games-grid">
+      <div class="game-card-photo" id="openUpgradeGameBtn">
+        <img data-asset="upgrader" alt="Апгрейд" />
+        <div class="game-card-fallback" style="display:none;">
+          <div class="pug-sticker">🐶</div>
+          <div class="label">Апгрейд</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrader Screen -->
+  <div class="screen" id="upgradeScreen">
+    <div class="topbar">
+      <button class="back-btn" onclick="goScreen('homeScreen')">← Назад</button>
+      <div class="stars-pill" onclick="goScreen('profileScreen')">
+        <span>⭐</span>
+        <span class="stars-display">100</span>
+        <span>⌄</span>
+      </div>
+      <button class="topup-btn" id="topupBtnUpgrade">Пополнить</button>
+    </div>
+
+    <div class="wheel-section">
+      <div class="wheel-outer">
+        <div class="wheel-disc" id="upgradeWheelDisc"></div>
+        <div class="pointer-rotator" id="pointerRotator">
+          <div class="pointer-triangle"></div>
+        </div>
+        <div class="wheel-center-cap" id="wheelCenterCap">
+          <div style="font-size:22px;font-weight:900;">+</div>
+          <div style="font-size:12px;font-weight:800;color:#dbe4ff;" id="wheelCenterLabel">Выберите цель</div>
+        </div>
+      </div>
+      <div class="chance-readout">Шанс улучшения <span id="upgradeChanceText">0%</span></div>
+    </div>
+
+    <div class="upgrade-pair">
+      <div class="slot-picker-card" id="sourceSlotCard">
+        <div class="slot-picker-label">Ваш подарок</div>
+        <div class="slot-picker-main" id="sourceSlotValue">+ Выбрать</div>
+      </div>
+
+      <div class="arrow-mid">→</div>
+
+      <div class="slot-picker-card" id="targetSlotCard">
+        <div class="slot-picker-label">Хочу получить</div>
+        <div class="slot-picker-main" id="targetSlotValue">+ Выбрать из каталога</div>
+      </div>
+    </div>
+
+    <div class="chance-pills-row" id="chancePillsRow">
+      <button class="chance-pill-btn" data-chance="75">75%</button>
+      <button class="chance-pill-btn" data-chance="50">50%</button>
+      <button class="chance-pill-btn" data-chance="35">35%</button>
+      <button class="chance-pill-btn" data-chance="20">20%</button>
+      <button class="chance-pill-btn" data-chance="10">10%</button>
+    </div>
+
+    <div class="stars-mode-bar">
+      <span style="font-size:13px;font-weight:700;color:#dbe4ff;" id="stakeModeSummary">Выберите 1 подарок или введите звёзды</span>
+      <button class="stars-star-trigger" id="toggleStarsInputBtn">⭐ Ставка в звёздах</button>
+    </div>
+
+    <div class="stars-custom-box" id="starsCustomBox">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;">Введите количество звёзд для апгрейда:</div>
+      <div class="stars-input-row">
+        <input type="number" min="1" step="1" class="stars-input" id="customStarsInput" placeholder="Напр. 25" />
+        <button class="apply-stars-btn" id="applyCustomStarsBtn">Поставить ⭐</button>
+      </div>
+    </div>
+
+    <button class="upgrade-submit-btn" id="runUpgradeBtn">Улучшить</button>
+    <div class="upgrade-status" id="upgradeStatusText"></div>
+
+    <div class="picker-panel" id="pickerPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:800;font-size:14px;" id="pickerTitle">Выбор</span>
+        <button class="back-btn" id="closePickerBtn">Закрыть</button>
+      </div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Cases Catalog -->
+  <div class="screen" id="casesScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill" onclick="goScreen('profileScreen')">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+          <span>⌄</span>
+        </div>
+        <button class="topup-btn" id="topupBtnCases">Пополнить</button>
+        <button class="avatar-btn" onclick="goScreen('profileScreen')" title="Профиль">
+          <img data-asset="avatar" alt="Профиль" />
+        </button>
+      </div>
+    </div>
+
+    <h3 class="section-title">Новый год</h3>
+    <div class="cases-grid">
+      <div class="case-card" onclick="openCaseView('snowmen')">
+        <div class="case-thumb">
+          <img data-asset="case_snowmen" alt="Снеговики" />
+        </div>
+        <div class="case-footer">
+          <span class="case-name">Снеговики</span>
+          <span class="price-pill">50 ⭐</span>
+        </div>
+      </div>
+
+      <div class="case-card" onclick="openCaseView('frost')">
+        <div class="case-thumb">
+          <img data-asset="case_frost" alt="Мороз" />
+        </div>
+        <div class="case-footer">
+          <span class="case-name">Мороз</span>
+          <span class="price-pill">45 ⭐</span>
+        </div>
+      </div>
+
+      <div class="case-card" onclick="openCaseView('newyear')">
+        <div class="case-thumb">
+          <img data-asset="case_newyear" alt="Новогодний" />
+        </div>
+        <div class="case-footer">
+          <span class="case-name">Новогодний</span>
+          <span class="price-pill">200 ⭐</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screens 3 & 4: Case Spinner View -->
+  <div class="screen" id="caseOpenScreen">
+    <div class="case-header-row">
+      <button class="back-btn" onclick="goScreen('casesScreen')">← Кейсы</button>
+      <div class="stars-pill" onclick="goScreen('profileScreen')">
+        <span>⭐</span>
+        <span class="stars-display">100</span>
+        <span>⌄</span>
+      </div>
+    </div>
+
+    <div class="case-title-wrap">
+      <div class="case-badge-icon" id="activeCaseIcon">⛄</div>
+      <h1 id="activeCaseTitle">Снеговики</h1>
+    </div>
+
+    <div class="count-selector" id="countSelector">
+      <button class="count-btn active" data-count="1">1x</button>
+      <button class="count-btn" data-count="2">2x</button>
+      <button class="count-btn" data-count="3">3x</button>
+      <button class="count-btn" data-count="4">4x</button>
+      <button class="count-btn" data-count="5">5x</button>
+    </div>
+
+    <div class="multi-reels" id="multiReelsContainer"></div>
+
+    <button class="open-case-btn" id="openCaseActionBtn">Открыть за 50 ⭐</button>
+    <div class="result-banner" id="caseResultText"></div>
+  </div>
+
+  <!-- Screen 5: Profile / Inventory / Statistics / Catalog -->
+  <div class="screen" id="profileScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+          <span>⌄</span>
+        </div>
+        <button class="topup-btn" id="topupBtnProfile">Пополнить</button>
+        <button class="avatar-btn" onclick="goScreen('homeScreen')" title="На главную">
+          <img data-asset="avatar" alt="Профиль" />
+        </button>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-card-head">
+        <div class="inv-title-wrap">
+          <span>🎒</span>
+          <span>Инвентарь</span>
+        </div>
+        <div class="inv-actions">
+          <button class="sell-all-btn" id="sellAllBtn">Продать все</button>
+          <button class="back-btn" onclick="goScreen('homeScreen')">Назад</button>
+        </div>
+      </div>
+      <div class="inv-grid" id="profileInventoryGrid"></div>
+    </div>
+
+    <h3 class="section-title">Моя статистика</h3>
+
+    <div class="stat-box">
+      <img class="stat-pug-avatar" data-asset="avatar" alt="Мопс" />
+      <div>
+        <div class="stat-label">Лучший выигрыш</div>
+        <div class="stat-value">
+          <span id="bestWinValue">0</span>
+          <span>⭐</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-two">
+      <div class="stat-box">
+        <div class="stat-label">Оборот</div>
+        <div class="stat-value">
+          <span id="turnoverValue">0</span>
+          <span>⭐</span>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Игр сыграно</div>
+        <div class="stat-value" id="gamesPlayedValue">0</div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Каталог</h3>
+    <div class="catalog-grid" id="profileCatalogGrid"></div>
+  </div>
+
+  <!-- Extra tabs -->
+  <div class="screen" id="tasksScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="stars-pill" onclick="goScreen('profileScreen')">
+        <span>⭐</span>
+        <span class="stars-display">100</span>
+        <span>⌄</span>
+      </div>
+    </div>
+    <h3 class="section-title">Задания</h3>
+    <div class="placeholder-box">
+      Нажми «Пополнить» вверху или открывай кейсы «Снеговики» (50 ⭐), «Мороз» (45 ⭐) и «Новогодний» (200 ⭐) — все выигрыши и предметы сохраняются.
+    </div>
+  </div>
+
+  <div class="screen" id="bonusesScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="stars-pill" onclick="goScreen('profileScreen')">
+        <span>⭐</span>
+        <span class="stars-display">100</span>
+        <span>⌄</span>
+      </div>
+    </div>
+    <h3 class="section-title">Бонусы</h3>
+    <div class="placeholder-box">
+      Нужно больше звёзд? Нажми «Пополнить» в шапке экрана, чтобы добавить +100 ⭐ на баланс.
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="homeScreen">Игры</button>
+    <button class="nav-item" data-target="casesScreen">Кейсы</button>
+    <button class="nav-item" data-target="tasksScreen">Задания</button>
+    <button class="nav-item" data-target="bonusesScreen">Бонусы</button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const ASSET_CANDIDATES = {
+      logo: ["Mops Up logo.png", "Mops Up.png", "Mops.png", "logo.png"],
+      gifts: ["Подарки.png", "%D0%9F%D0%BE%D0%B4%D0%B0%D1%80%D0%BA%D0%B8.png", "gifts.png"],
+      upgrader: ["Апгрейдер.png", "%D0%90%D0%BF%D0%B3%D1%80%D0%B5%D0%B9%D0%B4%D0%B5%D1%80.png", "Апгрейдер_2.png", "upgrader.png"],
+      avatar: ["Мопс лицо.jpg", encodeURI("Мопс лицо.jpg"), "Мопс лицо_2.jpg", "профиль.png", "аватар.png", "avatar.png"],
+      bg: ["фон.png", "%D1%84%D0%BE%D0%BD.png", "фон_2.png", "bg.png"],
+      case_snowmen: ["Снеговики.png", "snowmen.png"],
+      case_frost: ["Мороз.png", "frost.png"],
+      case_newyear: ["Новогодний.png", "newyear.png"]
+    };
+
+    function bindImageWithFallback(img, candidates, onAllFailed) {
+      if (!img || !candidates || !candidates.length) return;
+      let idx = 0;
+      img.onerror = () => {
+        idx += 1;
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else if (typeof onAllFailed === "function") {
+          onAllFailed(img);
+        } else {
+          img.style.display = "none";
+        }
+      };
+      img.src = candidates[0];
+    }
+
+    function initAssets() {
+      const bgProbe = new Image();
+      bgProbe.onload = () => {
+        document.body.style.backgroundImage = `url("${bgProbe.currentSrc}")`;
+      };
+      let bgIdx = 0;
+      bgProbe.onerror = () => {
+        bgIdx += 1;
+        if (bgIdx < ASSET_CANDIDATES.bg.length) bgProbe.src = ASSET_CANDIDATES.bg[bgIdx];
+      };
+      bgProbe.src = ASSET_CANDIDATES.bg[0];
+
+      document.querySelectorAll("img[data-asset]").forEach((img) => {
+        const key = img.dataset.asset;
+        const candidates = ASSET_CANDIDATES[key];
+        bindImageWithFallback(img, candidates, (el) => {
+          el.style.display = "none";
+          if (key === "logo" && el.nextElementSibling) {
+            el.nextElementSibling.style.display = "inline-flex";
+          } else if ((key === "gifts" || key === "upgrader") && el.nextElementSibling) {
+            el.nextElementSibling.style.display = "flex";
+          } else if (key === "avatar" && el.parentElement && !el.classList.contains("stat-pug-avatar")) {
+            el.parentElement.textContent = "🐶";
+          }
+        });
+      });
+    }
+
+    const SNOWMEN_ITEMS = [
+      { id: "bear_new_year", name: "Bear New Year", img: "Bear New Year.png", icon: "🧸", price: 25, weight: 50 },
+      { id: "tort", name: "Tort", img: "tort.png", icon: "🎂", price: 50, weight: 47 },
+      { id: "johnny_ash", name: "Johnny Ash", img: "Johnny Ash.png", icon: "🍪", price: 465, weight: 2.999 },
+      { id: "plush_pepe", name: "Plush Pepe", img: "Plush Pepe.png", icon: "🐸", price: 345000, weight: 0.0001 }
+    ];
+
+    const FROST_ITEMS = [
+      { id: "bear_new_year", name: "Bear New Year", img: "Bear New Year.png", icon: "🧸", price: 25, weight: 75 },
+      { id: "tort", name: "Tort", img: "tort.png", icon: "🎂", price: 50, weight: 20 },
+      { id: "christmas_tree", name: "Christmas Tree", img: "Christmas Tree.png", icon: "🎄", price: 359, weight: 2 },
+      { id: "xmas_stocking", name: "Xmas Stocking", img: "Xmas Stocking.png", icon: "🧦", price: 451, weight: 1.5 },
+      { id: "johnny_ash", name: "Johnny Ash", img: "Johnny Ash.png", icon: "🍪", price: 465, weight: 1.49998 },
+      { id: "christmas_pepe", name: "Christmas pepe", img: "Christmas pepe.png", icon: "🐸", price: 455500, weight: 0.00001 },
+      { id: "durov_cap", name: "Durov Cap", img: "Durov CaP.png", icon: "🧢", price: 115500, weight: 0.00001 }
+    ];
+
+    const NEW_YEAR_ITEMS = [
+      { id: "6028601630662853006", name: "Champagne", img: "6028601630662853006.png", icon: "🍾", price: 50, weight: 21 },
+      { id: "5168043875654172773", name: "Golden Cup", img: "5168043875654172773.png", icon: "🏆", price: 100, weight: 21 },
+      { id: "5170690322832818290", name: "Golden ring", img: "5170690322832818290.png", icon: "💍", price: 100, weight: 20 },
+      { id: "5170521118301225164", name: "Diamond", img: "5170521118301225164.png", icon: "💎", price: 100, weight: 25 },
+      { id: "christmas_tree_ny", name: "Christmas Tree", img: "Christmas Tree.png", icon: "🎄", price: 450, weight: 2 },
+      { id: "ginger_cookie", name: "Ginger Cookie", img: "Ginger Cookie.png", icon: "🍪", price: 475, weight: 2 },
+      { id: "santa_hat", name: "Santa Hat", img: "Santa Hat.png", icon: "🎅", price: 490, weight: 2 },
+      { id: "snow_globe", name: "Snow Globe", img: "Snow Globe.png", icon: "🔮", price: 430, weight: 2 },
+      { id: "snake_box", name: "Snake Box", img: "Snake Box.png", icon: "🐍", price: 337, weight: 2 },
+      { id: "xmas_stocking_ny", name: "Xmas Stocking", img: "Xmas Stocking.png", icon: "🧦", price: 365, weight: 0.99999 },
+      { id: "plush_pepe_ny", name: "Plush Pepe", img: "Plush Pepe.png", icon: "🐸", price: 455500, weight: 0.00001 }
+    ];
+
+    const CATALOG_GIFTS = [
+      { id: "5170145012310081615", name: "Heart", price: 15, icon: "💖", img: "5170145012310081615.png" },
+      { id: "5170233102089322756", name: "Bear", price: 15, icon: "🧸", img: "5170233102089322756.png" },
+      { id: "5170250947678437525", name: "Gift Box", price: 25, icon: "🎁", img: "5170250947678437525.png" },
+      { id: "5168103777563050263", name: "Rose", price: 25, icon: "🌹", img: "5168103777563050263.png" },
+      { id: "5170144170496491616", name: "Cake", price: 50, icon: "🎂", img: "5170144170496491616.png" },
+      { id: "5170314324215857265", name: "Flower Bouquet", price: 50, icon: "💐", img: "5170314324215857265.png" },
+      { id: "5170564780938756245", name: "Rocket", price: 50, icon: "🚀", img: "5170564780938756245.png" },
+      { id: "6028601630662853006", name: "Champagne", price: 50, icon: "🍾", img: "6028601630662853006.png" },
+      { id: "5168043875654172773", name: "Golden Cup", price: 100, icon: "🏆", img: "5168043875654172773.png" },
+      { id: "5170690322832818290", name: "Golden ring", price: 100, icon: "💍", img: "5170690322832818290.png" },
+      { id: "5170521118301225164", name: "Diamond", price: 100, icon: "💎", img: "5170521118301225164.png" }
+    ];
+
+    const CASES = {
+      snowmen: { id: "snowmen", title: "Снеговики", icon: "⛄", assetKey: "case_snowmen", cost: 50, items: SNOWMEN_ITEMS },
+      frost: { id: "frost", title: "Мороз", icon: "❄️", assetKey: "case_frost", cost: 45, items: FROST_ITEMS },
+      newyear: { id: "newyear", title: "Новогодний", icon: "🎄", assetKey: "case_newyear", cost: 200, items: NEW_YEAR_ITEMS }
+    };
+
+    const STORAGE_KEY = "mops_up_upgrade_wheel_v11";
+
+    function renderItemVisual(item) {
+      if (item && item.img) {
+        const encoded = encodeURI(item.img);
+        return `<img class="item-img" src="${encoded}" alt="${item.name}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${item.img}';}else{this.outerHTML='<span class=\\'emoji-fallback\\'>${item.icon || "🎁"}</span>';}" />`;
+      }
+      return `<span class="emoji-fallback">${(item && item.icon) || "🎁"}</span>`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            stars: typeof parsed.stars === "number" ? parsed.stars : 100,
+            inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+            bestWin: typeof parsed.bestWin === "number" ? parsed.bestWin : 0,
+            turnover: typeof parsed.turnover === "number" ? parsed.turnover : 0,
+            gamesPlayed: typeof parsed.gamesPlayed === "number" ? parsed.gamesPlayed : 0
+          };
+        }
+      } catch (e) {}
+
+      return {
+        stars: 100,
+        inventory: [],
+        bestWin: 0,
+        turnover: 0,
+        gamesPlayed: 0
+      };
+    }
+
+    let state = loadState();
+    let currentCaseKey = "snowmen";
+    let spinCount = 1;
+    let isSpinning = false;
+
+    let upgradeChance = 0;
+    let selectedSourceUid = null;
+    let customStarsStake = null;
+    let starsModeActive = false;
+    let selectedTargetGift = CATALOG_GIFTS[CATALOG_GIFTS.length - 1];
+    let pickerMode = null;
+    let pointerAngle = 0;
+    let isUpgrading = false;
+
+    const multiReelsContainerEl = document.getElementById("multiReelsContainer");
+    const activeCaseIconEl = document.getElementById("activeCaseIcon");
+    const activeCaseTitleEl = document.getElementById("activeCaseTitle");
+    const openCaseActionBtn = document.getElementById("openCaseActionBtn");
+    const caseResultTextEl = document.getElementById("caseResultText");
+    const profileInventoryGridEl = document.getElementById("profileInventoryGrid");
+    const profileCatalogGridEl = document.getElementById("profileCatalogGrid");
+    const sellAllBtn = document.getElementById("sellAllBtn");
+
+    const upgradeWheelDiscEl = document.getElementById("upgradeWheelDisc");
+    const pointerRotatorEl = document.getElementById("pointerRotator");
+    const upgradeChanceTextEl = document.getElementById("upgradeChanceText");
+    const sourceSlotValueEl = document.getElementById("sourceSlotValue");
+    const targetSlotValueEl = document.getElementById("targetSlotValue");
+    const wheelCenterLabelEl = document.getElementById("wheelCenterLabel");
+    const stakeModeSummaryEl = document.getElementById("stakeModeSummary");
+    const starsCustomBoxEl = document.getElementById("starsCustomBox");
+    const customStarsInputEl = document.getElementById("customStarsInput");
+    const runUpgradeBtn = document.getElementById("runUpgradeBtn");
+    const upgradeStatusTextEl = document.getElementById("upgradeStatusText");
+    const pickerPanelEl = document.getElementById("pickerPanel");
+    const pickerTitleEl = document.getElementById("pickerTitle");
+    const pickerGridEl = document.getElementById("pickerGrid");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getSelectedSourceItem() {
+      if (!selectedSourceUid) return null;
+      return state.inventory.find((x) => x.uid === selectedSourceUid) || null;
+    }
+
+    function getCurrentStakeValue() {
+      if (starsModeActive && customStarsStake && customStarsStake > 0) return customStarsStake;
+      const src = getSelectedSourceItem();
+      return src ? src.price : 0;
+    }
+
+    function recalculateChance() {
+      const stake = getCurrentStakeValue();
+      const targetPrice = selectedTargetGift ? selectedTargetGift.price : 0;
+
+      if (stake <= 0 || targetPrice <= 0) {
+        upgradeChance = 0;
+        return;
+      }
+
+      const raw = (stake / targetPrice) * 100;
+      const clamped = Math.min(95, Math.max(0.01, raw));
+      upgradeChance = Number(clamped.toFixed(2));
+    }
+
+    function applyWheelSector(chanceVal) {
+      const yellowDeg = (chanceVal / 100) * 360;
+      upgradeWheelDiscEl.style.background = `conic-gradient(var(--gold) 0deg ${yellowDeg}deg, #39456b ${yellowDeg}deg 360deg)`;
+      upgradeChanceTextEl.textContent = `${chanceVal}%`;
+
+      document.querySelectorAll(".chance-pill-btn").forEach((btn) => {
+        const val = Number(btn.dataset.chance);
+        btn.classList.toggle("active", Math.abs(chanceVal - val) < 0.5);
+      });
+    }
+
+    function renderUpgradeUI() {
+      if (isUpgrading) {
+        runUpgradeBtn.disabled = true;
+        return;
+      }
+
+      recalculateChance();
+      applyWheelSector(upgradeChance);
+
+      const srcItem = getSelectedSourceItem();
+      if (starsModeActive && customStarsStake && customStarsStake > 0) {
+        sourceSlotValueEl.textContent = `⭐ ${customStarsStake} звёзд`;
+        stakeModeSummaryEl.textContent = `Ставка: ${customStarsStake} ⭐ → цель ${selectedTargetGift ? selectedTargetGift.price : 0} ⭐ (шанс ${upgradeChance}%)`;
+      } else if (srcItem) {
+        sourceSlotValueEl.textContent = `${srcItem.name} (${srcItem.price} ⭐)`;
+        stakeModeSummaryEl.textContent = `Подарок: ${srcItem.name} (${srcItem.price} ⭐) → шанс ${upgradeChance}%`;
+      } else {
+        sourceSlotValueEl.textContent = "+ Выбрать";
+        stakeModeSummaryEl.textContent = "Выберите 1 подарок из инвентаря или введите звёзды";
+      }
+
+      if (selectedTargetGift) {
+        targetSlotValueEl.textContent = `${selectedTargetGift.name} (${selectedTargetGift.price} ⭐)`;
+        wheelCenterLabelEl.textContent = selectedTargetGift.name;
+      } else {
+        targetSlotValueEl.textContent = "+ Выбрать из каталога";
+        wheelCenterLabelEl.textContent = "Выберите цель";
+      }
+
+      const hasStake =
+        (starsModeActive && customStarsStake && customStarsStake > 0 && state.stars >= customStarsStake) ||
+        (!starsModeActive && Boolean(srcItem));
+
+      runUpgradeBtn.disabled = isUpgrading || !hasStake || !selectedTargetGift || upgradeChance <= 0;
+    }
+
+    function renderStatsAndStars() {
+      document.querySelectorAll(".stars-display").forEach((el) => {
+        el.textContent = state.stars;
+      });
+      document.getElementById("bestWinValue").textContent = state.bestWin;
+      document.getElementById("turnoverValue").textContent = state.turnover;
+      document.getElementById("gamesPlayedValue").textContent = state.gamesPlayed;
+
+      const totalCost = CASES[currentCaseKey].cost * spinCount;
+      openCaseActionBtn.textContent = `Открыть за ${totalCost} ⭐`;
+      openCaseActionBtn.disabled = isSpinning || state.stars < totalCost;
+      sellAllBtn.disabled = isSpinning || state.inventory.length === 0;
+
+      if (!isUpgrading && selectedSourceUid && !state.inventory.some((x) => x.uid === selectedSourceUid)) {
+        selectedSourceUid = null;
+      }
+
+      renderInventory();
+      renderUpgradeUI();
+      saveState();
+    }
+
+    function renderInventory() {
+      if (!state.inventory.length) {
+        profileInventoryGridEl.innerHTML = `<div class="empty-inv">Инвентарь пуст. Открой кейс, чтобы выбить предметы!</div>`;
+        return;
+      }
+
+      profileInventoryGridEl.innerHTML = state.inventory
+        .map(
+          (item) => `
+          <div class="inv-item">
+            ${renderItemVisual(item)}
+            <div class="inv-item-name">${item.name}</div>
+            <div class="inv-item-price">Цена: ${item.price} ⭐</div>
+            <button class="sell-btn" onclick="sellInventoryItem('${item.uid}')">Продать за ${item.price} ⭐</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.sellInventoryItem = function (uid) {
+      const idx = state.inventory.findIndex((x) => x.uid === uid);
+      if (idx === -1) return;
+      const [sold] = state.inventory.splice(idx, 1);
+      if (selectedSourceUid === uid) selectedSourceUid = null;
+      state.stars += sold.price;
+      renderStatsAndStars();
+    };
+
+    sellAllBtn.addEventListener("click", () => {
+      if (!state.inventory.length || isSpinning) return;
+      const sum = state.inventory.reduce((acc, item) => acc + item.price, 0);
+      state.stars += sum;
+      state.inventory = [];
+      selectedSourceUid = null;
+      renderStatsAndStars();
+    });
+
+    function renderCatalog() {
+      profileCatalogGridEl.innerHTML = CATALOG_GIFTS.map(
+        (gift) => `
+        <div class="catalog-item">
+          ${renderItemVisual(gift)}
+          <div class="catalog-name">${gift.name}</div>
+          <div class="catalog-id">${gift.id}</div>
+          <div class="catalog-price">${gift.price} ⭐</div>
+        </div>
+      `
+      ).join("");
+    }
+
+    function openPicker(mode) {
+      if (isUpgrading) return;
+      pickerMode = mode;
+      pickerPanelEl.classList.add("open");
+
+      if (mode === "source") {
+        pickerTitleEl.textContent = "Ваш подарок из инвентаря (1 шт.)";
+        if (!state.inventory.length) {
+          pickerGridEl.innerHTML = `<div class="empty-inv">В инвентаре пока нет подарков. Нажми «⭐ Ставка в звёздах» или открой кейс.</div>`;
+          return;
+        }
+        pickerGridEl.innerHTML = state.inventory
+          .map(
+            (item) => `
+            <div class="picker-card ${selectedSourceUid === item.uid ? "selected" : ""}" onclick="pickSourceGift('${item.uid}')">
+              ${renderItemVisual(item)}
+              <div class="inv-item-name">${item.name}</div>
+              <div class="inv-item-price">${item.price} ⭐</div>
+            </div>
+          `
+          )
+          .join("");
+      } else {
+        pickerTitleEl.textContent = "Хочу получить (из Каталога)";
+        pickerGridEl.innerHTML = CATALOG_GIFTS.map(
+          (gift) => `
+            <div class="picker-card ${selectedTargetGift && selectedTargetGift.id === gift.id ? "selected" : ""}" onclick="pickTargetGift('${gift.id}')">
+              ${renderItemVisual(gift)}
+              <div class="inv-item-name">${gift.name}</div>
+              <div class="inv-item-price">${gift.price} ⭐</div>
+            </div>
+          `
+        ).join("");
+      }
+    }
+
+    window.pickSourceGift = function (uid) {
+      selectedSourceUid = uid;
+      starsModeActive = false;
+      customStarsStake = null;
+      customStarsInputEl.value = "";
+      starsCustomBoxEl.classList.remove("open");
+      pickerPanelEl.classList.remove("open");
+      upgradeStatusTextEl.textContent = "";
+      upgradeStatusTextEl.className = "upgrade-status";
+      renderUpgradeUI();
+    };
+
+    window.pickTargetGift = function (id) {
+      const found = CATALOG_GIFTS.find((g) => g.id === id);
+      if (!found) return;
+      selectedTargetGift = found;
+      pickerPanelEl.classList.remove("open");
+      upgradeStatusTextEl.textContent = "";
+      upgradeStatusTextEl.className = "upgrade-status";
+      renderUpgradeUI();
+    };
+
+    document.getElementById("sourceSlotCard").addEventListener("click", () => openPicker("source"));
+    document.getElementById("targetSlotCard").addEventListener("click", () => openPicker("target"));
+    document.getElementById("wheelCenterCap").addEventListener("click", () => openPicker("target"));
+    document.getElementById("closePickerBtn").addEventListener("click", () => pickerPanelEl.classList.remove("open"));
+
+    document.querySelectorAll(".chance-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isUpgrading || !selectedTargetGift) return;
+        if (!starsModeActive && getSelectedSourceItem()) {
+          upgradeStatusTextEl.textContent = "Сейчас выбран подарок — чтобы сменить процент, выберите другой подарок";
+          upgradeStatusTextEl.className = "upgrade-status";
+          return;
+        }
+        starsModeActive = true;
+        selectedSourceUid = null;
+        const pct = Number(btn.dataset.chance);
+        const neededStars = Math.max(1, Math.round((selectedTargetGift.price * pct) / 100));
+        customStarsStake = neededStars;
+        customStarsInputEl.value = String(neededStars);
+        upgradeStatusTextEl.textContent = "";
+        upgradeStatusTextEl.className = "upgrade-status";
+        renderUpgradeUI();
+      });
+    });
+
+    document.getElementById("toggleStarsInputBtn").addEventListener("click", () => {
+      if (isUpgrading) return;
+      starsCustomBoxEl.classList.toggle("open");
+      customStarsInputEl.focus();
+    });
+
+    document.getElementById("applyCustomStarsBtn").addEventListener("click", () => {
+      if (isUpgrading) return;
+      const val = Math.floor(Number(customStarsInputEl.value));
+      if (!val || val <= 0) return;
+      starsModeActive = true;
+      customStarsStake = val;
+      selectedSourceUid = null;
+      starsCustomBoxEl.classList.remove("open");
+      upgradeStatusTextEl.textContent = "";
+      upgradeStatusTextEl.className = "upgrade-status";
+      renderUpgradeUI();
+    });
+
+    runUpgradeBtn.addEventListener("click", () => {
+      if (isUpgrading || !selectedTargetGift) return;
+
+      const srcItem = getSelectedSourceItem();
+      const usingStars = Boolean(starsModeActive && customStarsStake && customStarsStake > 0);
+
+      recalculateChance();
+      if (upgradeChance <= 0) return;
+
+      const lockedChance = upgradeChance;
+      const yellowDeg = (lockedChance / 100) * 360;
+
+      applyWheelSector(lockedChance);
+
+      if (usingStars) {
+        if (state.stars < customStarsStake) return;
+        state.stars -= customStarsStake;
+        state.turnover += customStarsStake;
+      } else {
+        if (!srcItem) return;
+        state.turnover += srcItem.price;
+        const idx = state.inventory.findIndex((x) => x.uid === srcItem.uid);
+        if (idx !== -1) state.inventory.splice(idx, 1);
+      }
+
+      state.gamesPlayed += 1;
+      isUpgrading = true;
+      upgradeStatusTextEl.textContent = "Крутим стрелочку...";
+      upgradeStatusTextEl.className = "upgrade-status";
+
+      document.querySelectorAll(".stars-display").forEach((el) => {
+        el.textContent = state.stars;
+      });
+      document.getElementById("turnoverValue").textContent = state.turnover;
+      document.getElementById("gamesPlayedValue").textContent = state.gamesPlayed;
+      runUpgradeBtn.disabled = true;
+      saveState();
+
+      const margin = Math.min(2, yellowDeg / 4, (360 - yellowDeg) / 4);
+      const isWin = Math.random() * 100 < lockedChance;
+
+      const finalSectorAngle = isWin
+        ? margin + Math.random() * Math.max(0.1, yellowDeg - margin * 2)
+        : yellowDeg + margin + Math.random() * Math.max(0.1, 360 - yellowDeg - margin * 2);
+
+      const currentMod = ((pointerAngle % 360) + 360) % 360;
+      const deltaMod = (finalSectorAngle - currentMod + 360) % 360;
+      pointerAngle += 360 * 5 + deltaMod;
+
+      pointerRotatorEl.style.transform = `rotate(${pointerAngle}deg)`;
+
+      setTimeout(() => {
+        const landedMod = ((pointerAngle % 360) + 360) % 360;
+        const landedOnYellow = landedMod >= 0 && landedMod < yellowDeg;
+
+        if (landedOnYellow) {
+          state.inventory.unshift({
+            uid: Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+            id: selectedTargetGift.id,
+            name: selectedTargetGift.name,
+            icon: selectedTargetGift.icon,
+            img: selectedTargetGift.img,
+            price: selectedTargetGift.price
+          });
+          if (selectedTargetGift.price > state.bestWin) {
+            state.bestWin = selectedTargetGift.price;
+          }
+          upgradeStatusTextEl.textContent = `Успех! Вы выиграли ${selectedTargetGift.name} (${selectedTargetGift.price} ⭐)`;
+          upgradeStatusTextEl.className = "upgrade-status win";
+        } else {
+          upgradeStatusTextEl.textContent = "Вы проиграли";
+          upgradeStatusTextEl.className = "upgrade-status lose";
+        }
+
+        if (!usingStars) {
+          selectedSourceUid = null;
+        }
+        if (usingStars) {
+          customStarsStake = null;
+          starsModeActive = false;
+          customStarsInputEl.value = "";
+        }
+
+        isUpgrading = false;
+        renderStatsAndStars();
+      }, 3100);
+    });
+
+    function goScreen(screenId) {
+      if (isSpinning || isUpgrading) return;
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === screenId);
+      });
+    }
+
+    document.getElementById("openUpgradeGameBtn").addEventListener("click", () => {
+      upgradeStatusTextEl.textContent = "";
+      upgradeStatusTextEl.className = "upgrade-status";
+      renderUpgradeUI();
+      goScreen("upgradeScreen");
+    });
+
+    function buildMultiReels(count, items) {
+      multiReelsContainerEl.innerHTML = "";
+      for (let r = 0; r < count; r++) {
+        const stage = document.createElement("div");
+        stage.className = "spinner-stage";
+
+        const arrowTop = document.createElement("div");
+        arrowTop.className = "arrow-top";
+
+        const arrowBottom = document.createElement("div");
+        arrowBottom.className = "arrow-bottom";
+
+        const track = document.createElement("div");
+        track.className = "reel-track";
+        track.id = `reelTrack_${r}`;
+        track.innerHTML = items
+          .map(
+            (item, index) => `
+            <div class="reel-card ${index === 2 ? "center-highlight" : ""}">
+              ${renderItemVisual(item)}
+              <div class="reel-name">${item.name}</div>
+              <div class="reel-price">${item.price} ⭐</div>
+              <div class="reel-chance">${item.weight}%</div>
+            </div>
+          `
+          )
+          .join("");
+
+        stage.appendChild(arrowTop);
+        stage.appendChild(track);
+        stage.appendChild(arrowBottom);
+        multiReelsContainerEl.appendChild(stage);
+      }
+    }
+
+    function openCaseView(caseKey) {
+      currentCaseKey = caseKey;
+      const c = CASES[caseKey];
+      const candidates = ASSET_CANDIDATES[c.assetKey] || [encodeURI(c.title + ".png")];
+      activeCaseIconEl.innerHTML = `<img alt="${c.title}" />`;
+      const iconImg = activeCaseIconEl.querySelector("img");
+      bindImageWithFallback(iconImg, candidates, (el) => {
+        el.outerHTML = `<span>${c.icon}</span>`;
+      });
+      activeCaseTitleEl.textContent = c.title;
+      caseResultTextEl.textContent = "";
+      buildMultiReels(spinCount, c.items);
+      renderStatsAndStars();
+      goScreen("caseOpenScreen");
+    }
+
+    document.querySelectorAll(".count-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isSpinning) return;
+        spinCount = Number(btn.dataset.count) || 1;
+        document.querySelectorAll(".count-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        buildMultiReels(spinCount, CASES[currentCaseKey].items);
+        caseResultTextEl.textContent = "";
+        renderStatsAndStars();
+      });
+    });
+
+    function pickWeighted(items) {
+      const total = items.reduce((sum, item) => sum + item.weight, 0);
+      let r = Math.random() * total;
+      for (const item of items) {
+        r -= item.weight;
+        if (r <= 0) return item;
+      }
+      return items[0];
+    }
+
+    openCaseActionBtn.addEventListener("click", () => {
+      const c = CASES[currentCaseKey];
+      const totalCost = c.cost * spinCount;
+      if (isSpinning || state.stars < totalCost) return;
+
+      isSpinning = true;
+      state.stars -= totalCost;
+      state.turnover += totalCost;
+      state.gamesPlayed += spinCount;
+      caseResultTextEl.textContent = `Крутим (${spinCount}x)...`;
+      buildMultiReels(spinCount, c.items);
+      renderStatsAndStars();
+
+      const targetIndex = 22;
+      const wonItems = [];
+
+      for (let r = 0; r < spinCount; r++) {
+        const won = pickWeighted(c.items);
+        wonItems.push(won);
+
+        const seq = [];
+        for (let i = 0; i < 30; i++) {
+          seq.push(i === targetIndex ? won : c.items[Math.floor(Math.random() * c.items.length)]);
+        }
+
+        const track = document.getElementById(`reelTrack_${r}`);
+        track.style.transition = "none";
+        track.style.transform = "translateX(0px)";
+        track.innerHTML = seq
+          .map(
+            (item) => `
+            <div class="reel-card">
+              ${renderItemVisual(item)}
+              <div class="reel-name">${item.name}</div>
+              <div class="reel-price">${item.price} ⭐</div>
+              <div class="reel-chance">${item.weight}%</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const cardWidth = 112;
+          const gap = 10;
+          const offset = targetIndex * (cardWidth + gap) + cardWidth / 2;
+
+          for (let r = 0; r < spinCount; r++) {
+            const track = document.getElementById(`reelTrack_${r}`);
+            track.style.transition = `transform ${2.7 + r * 0.14}s cubic-bezier(0.12, 0.82, 0.2, 1)`;
+            track.style.transform = `translateX(-${offset}px)`;
+          }
+        });
+      });
+
+      const finishDelay = 2850 + (spinCount - 1) * 140;
+      setTimeout(() => {
+        wonItems.forEach((wonItem, idx) => {
+          state.inventory.unshift({
+            uid: Date.now().toString(36) + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+            id: wonItem.id,
+            name: wonItem.name,
+            icon: wonItem.icon,
+            img: wonItem.img,
+            price: wonItem.price
+          });
+
+          if (wonItem.price > state.bestWin) {
+            state.bestWin = wonItem.price;
+          }
+        });
+
+        isSpinning = false;
+        const names = wonItems.map((x) => `${x.name} (${x.price} ⭐)`).join(", ");
+        caseResultTextEl.textContent = `Выпало: ${names} — добавлено в Инвентарь`;
+        renderStatsAndStars();
+      }, finishDelay);
+    });
+
+    function addTopupStars() {
+      state.stars += 100;
+      renderStatsAndStars();
+    }
+
+    document.getElementById("topupBtnHome").addEventListener("click", addTopupStars);
+    document.getElementById("topupBtnUpgrade").addEventListener("click", addTopupStars);
+    document.getElementById("topupBtnCases").addEventListener("click", addTopupStars);
+    document.getElementById("topupBtnProfile").addEventListener("click", addTopupStars);
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => goScreen(btn.dataset.target));
+    });
+
+    initAssets();
+    renderCatalog();
+    renderStatsAndStars();
+  </script>
+</body>
+</html>
